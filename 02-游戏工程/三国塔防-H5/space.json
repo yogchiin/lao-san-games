@@ -1,0 +1,8 @@
+{
+  "runtime": "static",
+  "platformVersion": 15,
+  "entry": "index.html",
+  "name": "三国塔防",
+  "slug": "san-guo-ta-fang",
+  "managedCronJobs": []
+}
