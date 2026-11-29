@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <!-- rounded display faces for the pop-over words only — Baloo 2
+         for the praise shout, Fredoka for the win word; everything
+         else on the page keeps the system sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+    <title>水果叠叠消</title>
+    <style>
+      :root{
+        --bg:#b9f08c;
+        --bg2:#a4e878;
+        --panel:#ffffff;
+        --panel-soft:#f2faf6;
+        --ink:#1d3a17;
+        --ink-soft:#4a6b35;
+        --line:#bfe3d2;
+        --mint:#2fbf8f;
+        --mint-deep:#149a6e;
+        --mint-dark:#0c6b4b;
+        --accent:#ff9f2e;
+        --danger:#e5484d;
+        --slot-bg:rgba(74,44,13,.42);
+        /* the tray's ONE height, a definite length: never derived
+           from aspect-ratio or from what is inside the grooves */
+        --slot-h:clamp(40px, 12vw, 52px);
+        --wood-hi:#b57e3e;
+        --wood:#9c6530;
+        --wood-lo:#7c4c20;
+        --shadow:0 10px 30px rgba(46,84,20,.18);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1c4423;
+          --bg2:#15331a;
+          --panel:#143128;
+          --panel-soft:#173a2e;
+          --ink:#e9f6e4;
+          --ink-soft:#b3d1a4;
+          --line:#24503f;
+          --mint:#35c795;
+          --mint-deep:#23a678;
+          --mint-dark:#7fe3bd;
+          --slot-bg:rgba(30,17,4,.5);
+          --wood-hi:#8a5c28;
+          --wood:#744a1f;
+          --wood-lo:#573712;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+      /* the page can never scroll or rubber-band: the column is exactly
+         one viewport tall, and any scroll/bounce reads as the whole
+         screen shaking while tapping */
+      html,body{margin:0;padding:0;overflow:hidden;height:100%}
+      body{
+        font-family:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,sans-serif;
+        color:var(--ink);
+        overscroll-behavior:none;
+        touch-action:manipulation;
+        -webkit-touch-callout:none;
+        user-select:none;-webkit-user-select:none;
+        background:
+          radial-gradient(130% 55% at 50% -8%, var(--bg2) 0%, transparent 60%),
+          var(--bg);
+      }
+      /* scattered hand-drawn grass tufts over the whole meadow (original
+         little blade clusters, drawn as inline SVG strokes) */
+      body::before{
+        content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+        background-repeat:no-repeat;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 60 40'%3E%3Cg fill='none' stroke='%2379c74c' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 38 C10 26 6 20 2 14'/%3E%3Cpath d='M22 38 C22 24 20 16 16 8'/%3E%3Cpath d='M32 38 C34 25 38 18 44 12'/%3E%3Cpath d='M44 38 C45 28 48 22 54 18'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='30' viewBox='0 0 44 30'%3E%3Cg fill='none' stroke='%238bd45e' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 28 C9 19 6 14 3 10'/%3E%3Cpath d='M21 28 C21 17 20 11 17 5'/%3E%3Cpath d='M32 28 C33 19 36 14 41 10'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 60 40'%3E%3Cg fill='none' stroke='%236db840' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 38 C10 26 6 20 2 14'/%3E%3Cpath d='M22 38 C22 24 20 16 16 8'/%3E%3Cpath d='M32 38 C34 25 38 18 44 12'/%3E%3Cpath d='M44 38 C45 28 48 22 54 18'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='30' viewBox='0 0 44 30'%3E%3Cg fill='none' stroke='%2379c74c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 28 C9 19 6 14 3 10'/%3E%3Cpath d='M21 28 C21 17 20 11 17 5'/%3E%3Cpath d='M32 28 C33 19 36 14 41 10'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 60 40'%3E%3Cg fill='none' stroke='%238bd45e' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 38 C10 26 6 20 2 14'/%3E%3Cpath d='M22 38 C22 24 20 16 16 8'/%3E%3Cpath d='M32 38 C34 25 38 18 44 12'/%3E%3Cpath d='M44 38 C45 28 48 22 54 18'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='30' viewBox='0 0 44 30'%3E%3Cg fill='none' stroke='%236db840' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 28 C9 19 6 14 3 10'/%3E%3Cpath d='M21 28 C21 17 20 11 17 5'/%3E%3Cpath d='M32 28 C33 19 36 14 41 10'/%3E%3C/g%3E%3C/svg%3E");
+        background-size:60px 40px, 44px 30px, 60px 40px, 44px 30px, 60px 40px, 44px 30px;
+        background-position:6% 12%, 88% 7%, 16% 46%, 93% 38%, 4% 78%, 84% 88%;
+      }
+      @media (prefers-color-scheme: dark){
+        body::before{opacity:.45}
+      }
+      .wrap{position:relative;z-index:1}
+      button,[role="button"]{min-height:2.25rem}
+      button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+      /* phone-portrait first: the whole game is one full-height column —
+         top bar, board (flexes to whatever height is left), wooden tray,
+         prop buttons, stats, level picker — sized to a portrait handset
+         with no page scroll in normal play */
+      .wrap{
+        max-width:480px;margin:0 auto;
+        padding:10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+        /* exactly the html/body height (100% of the frame), NOT
+           100dvh: in the phone webview dvh came out SHORTER than the
+           visible frame, so the whole column ended early and a tall
+           empty band of meadow sat under the stats row — the tray
+           and level strip looked like they floated mid-screen. At
+           height:100% the board flexes over the full frame and the
+           tray, level strip, props and stats sit at the very bottom. */
+        height:100%;
+        display:flex;flex-direction:column;
+      }
+
+      /* ---------- top bar ---------- */
+      .topbar{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+      .icon-btn{
+        width:44px;height:44px;border-radius:12px;border:1px solid #1463ad;border-bottom:3px solid #0f5291;
+        background:linear-gradient(180deg,#3ea9f5,#1c7cd6);color:#fff;font-size:19px;line-height:1;
+        display:flex;align-items:center;justify-content:center;box-shadow:0 5px 12px rgba(20,90,160,.30);
+      }
+      /* no :active scaling anywhere in the game: a button that moves
+         when pressed makes the whole screen feel like it jumps */
+
+      /* ---------- compact stats strip ---------- */
+      /* one nowrap line at a fixed height: the numbers change width as
+         they count, and if this strip ever wrapped to two lines the
+         board above it would resize and every tile would jump — the
+         "screen shake" felt while tapping. It never wraps now. */
+      .mini-stats{
+        display:flex;flex-wrap:nowrap;gap:2px 10px;align-items:baseline;
+        margin-top:6px;padding:0 4px;font-size:11px;color:var(--ink-soft);
+        min-height:16px;white-space:nowrap;overflow:hidden;
+      }
+      .mini-stats span{white-space:nowrap}
+      @media (max-width:360px){
+        .mini-stats{font-size:10px;gap:2px 7px}
+      }
+      .mini-stats b{color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+
+      .progress{height:5px;background:var(--panel-soft);border:1px solid var(--line);border-radius:99px;margin-top:5px;overflow:hidden}
+      .progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--mint),var(--mint-deep));border-radius:99px;transition:width .35s ease}
+
+      /* ---------- board: the pile sits straight on the open meadow,
+         concentrated in the middle of the grass, no panel behind it ---- */
+      .board-zone{position:relative;margin-top:2px;flex:1 1 auto;min-height:0;display:flex}
+      /* ---------- praise shout on a triple / combo chain ----------
+         The word pops over the middle of the meadow in the sticker
+         lettering of Chinese mini-games: a rounded display face,
+         one SOLID yellow fill at every rung (the player asked for
+         a flat colour, no gradient, first tier to last), a fat
+         white edge and a hard offset
+         shadow, with a "COMBO ×n" line under it
+         from the second chain link on. It is deliberately SMALLER
+         than the old shout (the player asked: not so big) and it
+         POPS in — a quick overshoot bounce on the word alone — the
+         way those games flash their praise. The bounce animates
+         only this absolutely-positioned overlay's own transform:
+         no layout moves, no tile moves, the board never budges.
+         pointer-events none: it never blocks a tap on the pile.
+         The z-index has to tower over every tile: tiles carry inline
+         z-indexes in the thousands (pile position × 100 + layer), and
+         the stage creates no stacking context of its own, so a modest
+         z-index here left the word painted UNDER the fruit — it now
+         sits on top of the whole pile, always readable. */
+      .praise{
+        position:absolute;left:50%;top:34%;z-index:9999;pointer-events:none;
+        transform:translate(-50%,-50%);
+        text-align:center;opacity:0;white-space:nowrap;max-width:94vw;
+      }
+      .praise .word{
+        display:block;font-weight:800;letter-spacing:.02em;line-height:1.05;
+        font-family:"Baloo 2","PingFang SC","Microsoft YaHei",sans-serif;
+        color:#ffd21f;
+        font-size:var(--ps,clamp(21px,6vw,27px));
+        text-shadow:0 3px 0 rgba(255,255,255,.9), 0 8px 22px rgba(46,84,20,.35);
+      }
+      /* the ladder is VISIBLE, not just audible: the colour never
+         changes — solid yellow on every rung — but each rung up is
+         set a step larger (the --ps size praise() hands in),
+         outlined a step heavier and shadowed a step deeper, so a
+         fast chain
+         literally grows on screen — Great is a small cheer and
+         Unbelievable is the biggest shout of the four, flanked by
+         two stars. The whole ladder is sized to pop, not to loom:
+         the hierarchy is clear, the shout stays light. */
+      .praise.t2 .word{
+        text-shadow:0 3px 0 rgba(255,255,255,.92), 0 2px 0 rgba(120,50,0,.18), 0 10px 24px rgba(46,84,20,.38);
+      }
+      .praise.t3 .word{
+        -webkit-text-stroke:1.5px rgba(255,255,255,.9);
+        text-shadow:0 3px 0 rgba(255,255,255,.95), 0 4px 0 rgba(122,72,0,.25), 0 14px 32px rgba(46,84,20,.45);
+      }
+      .praise.t4 .word{
+        -webkit-text-stroke:2px rgba(255,255,255,.95);
+        text-shadow:0 3px 0 rgba(255,255,255,1), 0 5px 0 rgba(122,72,0,.28), 0 16px 36px rgba(46,84,20,.5);
+      }
+      .praise.t4 .word::before,.praise.t4 .word::after{
+        content:"★";font-size:.3em;vertical-align:.5em;margin:0 .06em;color:#ffd83d;
+        background:none;-webkit-text-fill-color:#ffd83d;
+        -webkit-text-stroke:1px rgba(255,255,255,.9);
+        text-shadow:0 2px 6px rgba(46,84,20,.4);
+      }
+      .praise .combo{
+        display:none;margin-top:5px;font-size:15px;font-weight:800;letter-spacing:.14em;
+        font-family:"Baloo 2","PingFang SC","Microsoft YaHei",sans-serif;
+        color:#fff;text-shadow:0 2px 0 rgba(20,90,40,.55), 0 4px 12px rgba(46,84,20,.4);
+      }
+      .praise.t3 .combo{font-size:16px}
+      .praise.t4 .combo{font-size:18px;letter-spacing:.18em}
+      /* the pop the player asked for: the word bursts in small,
+         overshoots a touch past full size, then settles — sudden,
+         like the praise flashes in Chinese mini-games. It plays on
+         the word's own transform inside the fixed overlay, so the
+         page, the board and every fruit stay perfectly still while
+         it bounces. Hiding stays instant (no fade-out): the next
+         rung's pop simply replaces it. */
+      .praise.show{opacity:1}
+      .praise.show .word{animation:praisePop .34s cubic-bezier(.2,1.6,.4,1) both}
+      .praise.show .combo{display:block}
+      @keyframes praisePop{
+        0%{transform:scale(.3) rotate(-4deg);opacity:0}
+        55%{transform:scale(1.14) rotate(1.5deg);opacity:1}
+        78%{transform:scale(.96) rotate(-.5deg)}
+        100%{transform:scale(1) rotate(0deg);opacity:1}
+      }
+
+      /* ---------- win celebration ----------
+         Clearing a level is a party, not just a dialog: the recorded
+         voice shouts "Congratulations!", the word itself hangs big
+         over the meadow in Fredoka in one SOLID yellow (the player
+         asked for a flat colour here too — it was a rose-red
+         gradient before), and confetti rains over the whole
+         screen (dialog included). The whole beat runs fast and
+         short: the word POPS in with one quick overshoot bounce on
+         its own transform inside the fixed overlay — the page
+         itself stays perfectly still — and only the confetti
+         pieces travel, each inside the same fixed overlay. */
+      .celebrate{
+        position:absolute;left:50%;top:34%;z-index:9998;pointer-events:none;
+        transform:translate(-50%,-50%);
+        text-align:center;opacity:0;white-space:nowrap;max-width:96vw;
+        transition:opacity .12s ease;
+      }
+      .celebrate .word{
+        display:block;font-weight:700;letter-spacing:.02em;line-height:1.05;
+        font-family:"Fredoka","PingFang SC","Microsoft YaHei",sans-serif;
+        font-size:clamp(30px,9.5vw,50px);color:#ffd21f;
+        -webkit-text-stroke:2px rgba(255,255,255,.95);
+        text-shadow:0 3px 0 rgba(255,255,255,1), 0 5px 0 rgba(122,72,0,.3), 0 16px 36px rgba(46,84,20,.5);
+      }
+      .celebrate.show .word{animation:celebratePop .3s cubic-bezier(.2,1.6,.4,1) both}
+      @keyframes celebratePop{
+        0%{transform:scale(.4) rotate(-3deg);opacity:0}
+        55%{transform:scale(1.1) rotate(1deg);opacity:1}
+        100%{transform:scale(1) rotate(0deg);opacity:1}
+      }
+      .celebrate .word::before,.celebrate .word::after{
+        content:"★";font-size:.32em;vertical-align:.5em;margin:0 .08em;color:#ffd83d;
+        -webkit-text-stroke:1px rgba(255,255,255,.9);
+        text-shadow:0 2px 6px rgba(46,84,20,.4);
+      }
+      .celebrate.show{opacity:1}
+      .confetti-layer{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+      .confetti-layer i{
+        position:absolute;top:-4vh;width:9px;height:14px;border-radius:2px;
+        background:var(--c,#ff5d8f);opacity:0;
+        animation:confettiFall var(--d,2.2s) ease-in var(--dl,0s) forwards;
+      }
+      .confetti-layer i.round{border-radius:50%;width:10px;height:10px}
+      @keyframes confettiFall{
+        0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}
+        8%{opacity:1}
+        92%{opacity:1}
+        100%{opacity:0;transform:translate3d(var(--x,0px),108vh,0) rotate(var(--r,540deg))}
+      }
+      .stage{
+        position:relative;width:100%;height:100%;min-height:230px;margin:0 auto;
+        touch-action:manipulation;
+      }
+      .stage::before{
+        content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+        background-repeat:no-repeat;opacity:.85;
+        background-image:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 60 40'%3E%3Cg fill='none' stroke='%2379c74c' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 38 C10 26 6 20 2 14'/%3E%3Cpath d='M22 38 C22 24 20 16 16 8'/%3E%3Cpath d='M32 38 C34 25 38 18 44 12'/%3E%3Cpath d='M44 38 C45 28 48 22 54 18'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='30' viewBox='0 0 44 30'%3E%3Cg fill='none' stroke='%238bd45e' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 28 C9 19 6 14 3 10'/%3E%3Cpath d='M21 28 C21 17 20 11 17 5'/%3E%3Cpath d='M32 28 C33 19 36 14 41 10'/%3E%3C/g%3E%3C/svg%3E"),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 60 40'%3E%3Cg fill='none' stroke='%236db840' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 38 C10 26 6 20 2 14'/%3E%3Cpath d='M22 38 C22 24 20 16 16 8'/%3E%3Cpath d='M32 38 C34 25 38 18 44 12'/%3E%3Cpath d='M44 38 C45 28 48 22 54 18'/%3E%3C/g%3E%3C/svg%3E");
+        background-size:60px 40px, 44px 30px, 52px 35px;
+        background-position:4% 6%, 92% 16%, 78% 94%;
+      }
+      @media (prefers-color-scheme: dark){
+        .stage::before{opacity:.4}
+      }
+      /* no card, no box, no ground shadow: the plush fruit itself is the
+         tile. The artwork is a true cutout (RGBA webp, white backdrop
+         removed at build time), so only the fruit's own silhouette ever
+         shows — no rectangle at any angle, nothing pooled underneath it,
+         and the covered/dimmed state darkens fruit pixels only. A slight
+         per-fruit tilt keeps the heap from looking printed */
+      .tile{
+        position:absolute;
+        border:none;background:transparent;
+        display:flex;align-items:center;justify-content:center;
+        line-height:1;user-select:none;
+        transform:rotate(var(--rot,0deg));
+        /* no transition at all: a tapped fruit vanishes instantly and
+           a fruit that gets uncovered changes shade instantly — any
+           animated transform/filter here reads as the fruit wobbling */
+        padding:0;
+      }
+      .tile .fruit-img{
+        position:relative;z-index:1;width:100%;height:100%;object-fit:contain;
+        pointer-events:none;
+        filter:saturate(1.05) contrast(1.01);
+      }
+      /* fruit in a slot sits small and centred, like its shape stamped
+         into the groove — not a full-size tile squeezed into the box */
+      .slot img{width:64%;height:84%;object-fit:contain;pointer-events:none;filter:saturate(1.05);opacity:.94}
+      div.tile{pointer-events:none}
+      .tile.free{cursor:pointer}
+      /* deliberately NO hover lift and NO :active press effect: the
+         fruit must sit perfectly still until the tap takes it away.
+         Any scale/translate on tap was felt as the fruit — and with
+         it the screen — shaking. */
+      /* buried fruit is graded by how deep it sits in its pile —
+         every pile shares one spot and each layer down steps a fixed
+         17px further DOWN, so a buried fruit always peeks out from
+         directly underneath the fruit on top of it as a shaded band:
+         the layer below is a light shadow of the fruit, each layer
+         deeper a step darker, and even the bottom of a tall pile
+         keeps a visible shaded edge. The shade changes instantly
+         (no transition) when the fruit above is taken, so nothing
+         ever slides, fades or wobbles into view. */
+      .tile.d1{filter:brightness(.85) saturate(.8)}
+      .tile.d2{filter:brightness(.71) saturate(.66);opacity:.97}
+      .tile.d3{filter:brightness(.59) saturate(.53);opacity:.9}
+      .tile.d4{filter:brightness(.51) saturate(.45);opacity:.78}
+      .tile.d5{filter:brightness(.45) saturate(.39);opacity:.64}
+      .tile.covered{cursor:not-allowed}
+      .tile:disabled{opacity:1;color:inherit}
+      /* a taken fruit is simply gone — no shrink, no zoom-out */
+      .tile.gone{opacity:0;pointer-events:none}
+
+      /* ---------- wooden trough under the meadow holding the 7 slots.
+         Original CSS-drawn wood: one smooth plank — warm gradient with
+         fine horizontal grain only. No vertical seams: they never lined
+         up with the 7 slot boxes and read as stray lines across the
+         tray. The slots themselves are one even grid row, so every
+         groove is the same size and on the same baseline.
+         Kept deliberately shallow — the whole block under the board
+         (tray, props, stats) is only about a fifth of the screen, so
+         the fruit piles and the grass own the rest ---- */
+      /* everything under the board is rigid (flex:none): only the
+         board may flex, so nothing below it can ever change height
+         and push the meadow around */
+      .topbar,.tray-zone,.props,.mini-stats,.progress{flex:none}
+      .tray-zone{margin-top:4px}
+      /* the small hint line that used to sit above the tray is gone
+         (removed at the player's request): the tray now follows the
+         board directly, and the win dialog still states the
+         fast-clear limit, so no rule information is lost */
+      .tray{
+        display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:var(--slot-h);gap:4px;align-items:stretch;
+        /* locked open at one fixed height, empty or full: the tray
+           used to size itself from its grooves (aspect-ratio rows),
+           and on the phone an EMPTY tray collapsed to a thin plank
+           that popped back open the moment a fruit landed in it —
+           every collapse/resize also resized the board above, which
+           is the whole page lurching the player kept reporting.
+           Height is now a definite length on the tray itself, so
+           there is no second, closed form left to fall into. */
+        height:calc(var(--slot-h) + 12px);min-height:calc(var(--slot-h) + 12px);max-height:calc(var(--slot-h) + 12px);
+        border:2px solid var(--wood-lo);border-radius:11px;padding:4px;
+        background:
+          linear-gradient(180deg, rgba(255,226,170,.28) 0%, rgba(255,255,255,0) 30%, rgba(0,0,0,.14) 78%, rgba(0,0,0,.26) 100%),
+          repeating-linear-gradient(0deg, rgba(90,52,14,.10) 0 2px, rgba(255,255,255,0) 2px 9px),
+          var(--wood);
+        box-shadow:
+          inset 0 2px 0 rgba(255,230,180,.4),
+          inset 0 -7px 12px rgba(52,29,4,.35),
+          0 6px 14px rgba(46,84,20,.22);
+      }
+      /* the groove has exactly ONE appearance, filled or empty, pair
+         or no pair, nearly full or not: it used to restyle itself
+         (lighter when filled, gold for a pair, red when nearly full),
+         and every restyle landing the moment a finger lifted made the
+         whole tray — and with it the screen — feel like it lurched
+         and rescaled. Now only the fruit itself appears or disappears
+         inside the groove; the groove never changes. */
+      .slot{
+        /* definite height, not aspect-ratio: an aspect-ratio groove
+           in a stretched grid row has no height of its own when it
+           is empty on some webviews, so the row caved in whenever
+           the tray emptied. Filled or empty, the groove is now
+           exactly --slot-h tall, always. */
+        height:var(--slot-h);min-height:var(--slot-h);max-height:var(--slot-h);
+        border-radius:8px;background:var(--slot-bg);
+        border:2px solid rgba(56,32,6,.55);
+        box-shadow:inset 0 3px 7px rgba(30,16,2,.5), inset 0 -1px 0 rgba(255,225,170,.25);
+        display:flex;align-items:center;justify-content:center;line-height:1;
+      }
+      /* one press behaviour around the tray: nothing scales, shifts
+         or flashes while a finger is down or lifts off it, and taps
+         on the tray can never be read as a zoom gesture */
+      .tray,.slot{touch-action:manipulation}
+      button:active{transform:none}
+
+      /* the stash row's space is ALWAYS reserved (visibility, not
+         display): when it used to appear/disappear, the board above
+         it resized and every fruit on the meadow jumped at once */
+      .hold-row{display:flex;visibility:hidden;height:36px;margin-top:6px;align-items:center;gap:8px}
+      .hold-row.show{visibility:visible}
+      .hold-row span{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+      .hold{display:flex;gap:5px}
+      .hold .slot{width:36px;height:30px;min-height:30px;max-height:30px;flex:none;cursor:pointer}
+
+      /* ---------- level picker strip: sits in the row between the
+         tray and the prop buttons, one chip per level, swipeable
+         sideways. A level unlocks once the one before it is beaten,
+         and beaten levels stay unlocked — tapping any unlocked chip
+         starts that level, so a lost run never forces the player
+         back to level 1. Locked chips are dimmed and inert. ------- */
+      .level-strip{
+        display:flex;gap:6px;margin-top:6px;padding:2px;
+        overflow-x:auto;overflow-y:hidden;flex:none;
+        scrollbar-width:none;-webkit-overflow-scrolling:touch;
+        touch-action:pan-x;
+      }
+      .level-strip::-webkit-scrollbar{display:none}
+      .lv-chip{
+        position:relative;flex:0 0 auto;min-width:36px;height:30px;padding:0 7px;
+        border-radius:9px;border:1px solid var(--line);
+        background:var(--panel);color:var(--ink);
+        font-size:13px;font-weight:800;line-height:1;
+        display:flex;align-items:center;justify-content:center;
+      }
+      .lv-chip.done{background:#dcf2df;border-color:#a9d8ae;color:#1e6b2f}
+      .lv-chip.done::after{content:"✓";position:absolute;top:1px;right:3px;font-size:8px;font-weight:900;color:var(--mint-deep)}
+      .lv-chip.cur{background:linear-gradient(180deg,var(--mint),var(--mint-deep));border-color:var(--mint-dark);color:#fff;box-shadow:0 3px 8px rgba(20,154,110,.35)}
+      .lv-chip.cur::after{color:#fff}
+      .lv-chip.locked{background:var(--panel-soft);color:var(--ink-soft);opacity:.55;cursor:not-allowed}
+      .lv-chip.locked::after{content:"🔒";position:absolute;top:1px;right:2px;font-size:7px}
+      @media (prefers-color-scheme: dark){
+        .lv-chip.done{background:#1d4d2a;border-color:#2f7a3e;color:#b9ecc2}
+      }
+
+      /* ---------- three blue prop buttons under the trough: one slim
+         row each (icon, name, uses left side by side) so the strip
+         stays short and the board keeps the screen ---------- */
+      .props{display:flex;gap:6px;margin-top:6px}
+      .prop{
+        flex:1;border:1px solid #1463ad;border-bottom:2px solid #0f5291;border-radius:10px;
+        background:linear-gradient(180deg,#3ea9f5,#1c7cd6);
+        padding:5px 2px;color:#fff;min-height:0;
+        box-shadow:0 4px 10px rgba(20,90,160,.26);
+        display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;
+      }
+      .prop .ic{font-size:15px;line-height:1}
+      .prop b{font-size:13px;letter-spacing:.04em}
+      .prop small{font-size:9px;color:rgba(255,255,255,.88)}
+      .prop:disabled{opacity:.45;cursor:not-allowed}
+      /* brief gold flash on all three prop buttons when a banked
+         fast-clear reward lands at the start of a game, so the
+         payout is visible down here */
+      .prop.rewarded{animation:propReward .8s ease}
+      @keyframes propReward{
+        0%{box-shadow:0 0 0 0 rgba(255,180,40,0)}
+        30%{box-shadow:0 0 0 4px rgba(255,180,40,.85), 0 4px 14px rgba(255,160,20,.5);filter:brightness(1.25)}
+        100%{box-shadow:0 4px 10px rgba(20,90,160,.26)}
+      }
+
+      .btn-main{
+        flex:1;background:var(--mint);border:none;color:#fff;font-size:13px;font-weight:700;
+        border-radius:10px;padding:6px;box-shadow:0 5px 12px rgba(20,154,110,.32);
+      }
+      .btn-ghost{
+        background:var(--panel);border:1px solid var(--line);color:var(--ink);
+        font-size:13px;font-weight:600;border-radius:10px;padding:6px 12px;
+      }
+      .dialog .btn-main,.dialog .btn-ghost{font-size:15px;padding:12px;border-radius:14px}
+
+      /* short portrait handsets: tighten the header so the board keeps room */
+      @media (max-height:700px){
+        .icon-btn{width:38px;height:38px;font-size:16px}
+        .tray-zone{margin-top:2px}
+        .props{margin-top:5px}
+      }
+
+      /* ---------- overlay ---------- */
+      .mask{
+        position:fixed;inset:0;background:rgba(8,30,22,.55);backdrop-filter:blur(3px);
+        display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+      }
+      .mask.show{display:flex}
+      .dialog{
+        background:var(--panel);border-radius:22px;padding:26px 22px;width:100%;max-width:340px;
+        text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:dlgIn .25s ease;
+      }
+      @keyframes dlgIn{from{opacity:0}to{opacity:1}}
+      .dialog .big{font-size:52px;line-height:1.1}
+      .dialog h2{margin:8px 0 4px;font-size:22px}
+      .dialog p{margin:0 0 6px;color:var(--ink-soft);font-size:14px;line-height:1.6}
+      .dialog .stars{font-size:28px;letter-spacing:4px;margin:6px 0 2px}
+      .dialog .dlg-stats{display:flex;gap:8px;margin:14px 0}
+      .dialog .dlg-stats div{flex:1;background:var(--panel-soft);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
+      .dialog .dlg-stats b{display:block;font-size:17px}
+      .dialog .dlg-stats span{font-size:11px;color:var(--ink-soft)}
+      .dialog .row{display:flex;gap:8px;margin-top:6px}
+      .dialog .row button{flex:1}
+
+      .toast{
+        position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+        background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;
+        font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:60;
+        max-width:88vw;text-align:center;
+      }
+      .toast.show{opacity:1}
+
+      @media (prefers-reduced-motion: reduce){
+        .dialog,.prop.rewarded{animation:none}
+        .praise.show .word{animation:none}
+        .praise,.toast,.progress i{transition:none}
+        .celebrate{transition:none}
+        .celebrate.show .word{animation:none}
+        .confetti-layer i{animation:none}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <button class="icon-btn" id="soundBtn" aria-label="开关音效">🔊</button>
+      </div>
+
+      <div class="board-zone">
+        <div class="stage" id="stage" aria-label="牌堆，只点没被压住的亮牌"></div>
+        <div class="praise" id="praise" aria-hidden="true">
+          <span class="word" id="praiseWord">Great!</span>
+          <span class="combo" id="praiseCombo">COMBO ×2</span>
+        </div>
+        <div class="celebrate" id="celebrate" aria-hidden="true">
+          <span class="word">Congratulations!</span>
+        </div>
+      </div>
+      <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+      <!-- pre-recorded praise shouts, one clip per word of the
+           four-rung ladder; played by the combo logic, never more
+           than one at a time -->
+      <audio id="auGreat" src="assets/voice-great.mp3" preload="auto"></audio>
+      <audio id="auExcellent" src="assets/voice-excellent.mp3" preload="auto"></audio>
+      <audio id="auAmazing" src="assets/voice-amazing.mp3" preload="auto"></audio>
+      <audio id="auUnbelievable" src="assets/voice-unbelievable.mp3" preload="auto"></audio>
+      <!-- the win shout: the same bright voice as the praise clips,
+           re-rendered at 1.3× tempo so it lands short and instant,
+           played once over the fanfare when a level is cleared -->
+      <audio id="auCongrats" src="assets/voice-congrats.mp3" preload="auto"></audio>
+      <!-- the tragic ending, cut to ONE second at the player's
+           request (even the fast 1.9s cut still felt long) and
+           re-composed in the quick descending style of the
+           reference games: seven rapid minor steps down
+           (dun-dun-dun-dun-dun-dun-dun) plus one low sagging
+           tail, all inside 1.0s, an original in-house sting —
+           played once when a run is lost, under the dialog -->
+      <audio id="auLose" src="assets/lose-sad.mp3" preload="auto"></audio>
+      <!-- no background music: the player asked for it off
+           entirely — the game is effects and voices only -->
+
+      <div class="tray-zone">
+        <div class="tray" id="tray"></div>
+        <!-- level picker: every beaten level stays unlocked and can
+             be picked again here; locked levels stay dimmed -->
+        <div class="level-strip" id="levelStrip" aria-label="选关"></div>
+        <div class="hold-row" id="holdRow">
+          <span>暂存区（点牌放回槽位）</span>
+          <div class="hold" id="hold"></div>
+        </div>
+      </div>
+
+      <div class="props">
+        <button class="prop" id="stashBtn"><span class="ic">📤</span><b>移出</b><small id="stashLeft">剩 3 次</small></button>
+        <button class="prop" id="undoBtn"><span class="ic">↩️</span><b>撤回</b><small id="undoLeft">剩 3 次</small></button>
+        <button class="prop" id="shuffleBtn"><span class="ic">🔀</span><b>洗牌</b><small id="shuffleLeft">剩 3 次</small></button>
+      </div>
+
+      <!-- no restart button: a level is played through — you either
+           clear it and move on, or you lose and pick another
+           unlocked level from the strip above. -->
+
+      <div class="mini-stats">
+        <span>关卡 <b id="statLevel">1 / 21</b></span>
+        <span>剩余 <b id="statLeft">0</b></span>
+        <span>用时 <b id="statTime">00:00</b></span>
+        <span>已消 <b id="statCleared">0</b></span>
+        <span>本关最佳 <b id="statBest">—</b></span>
+      </div>
+      <div class="progress"><i id="progBar"></i></div>
+    </div>
+
+    <div class="mask" id="mask">
+      <div class="dialog">
+        <div class="big" id="dlgEmoji">🎉</div>
+        <h2 id="dlgTitle">过关啦！</h2>
+        <div class="stars" id="dlgStars"></div>
+        <p id="dlgText"></p>
+        <div class="dlg-stats">
+          <div><b id="dlgTime">00:00</b><span>用时</span></div>
+          <div><b id="dlgMoves">0</b><span>步数</span></div>
+          <div><b id="dlgProps">0</b><span>道具使用</span></div>
+        </div>
+        <div class="row">
+          <button class="btn-main" id="dlgNext">下一关</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function(){
+        "use strict";
+
+        /* ============ config ============ */
+        // glossy cartoon 3D fruit artwork (assets/fruit-0..9.webp), one per type
+        var FACES = [];
+        for(var fi = 0; fi < 10; fi++) FACES.push("assets/fruit-" + fi + ".webp");
+        function faceImg(type){
+          var im = document.createElement("img");
+          im.src = FACES[type];
+          im.alt = "";
+          im.draggable = false;
+          return im;
+        }
+        // 21 levels: tiles, fruit types and stack depth all climb; the last one is the wall
+        var LEVELS = [
+          { total: 36,  types: 6,  layers: 5  },
+          { total: 42,  types: 6,  layers: 5  },
+          { total: 48,  types: 7,  layers: 6  },
+          { total: 54,  types: 7,  layers: 6  },
+          { total: 60,  types: 8,  layers: 7  },
+          { total: 66,  types: 8,  layers: 7  },
+          { total: 72,  types: 8,  layers: 8  },
+          { total: 78,  types: 9,  layers: 8  },
+          { total: 84,  types: 9,  layers: 8  },
+          { total: 90,  types: 9,  layers: 9  },
+          { total: 96,  types: 10, layers: 9  },
+          { total: 102, types: 10, layers: 9  },
+          { total: 108, types: 10, layers: 10 },
+          { total: 114, types: 10, layers: 10 },
+          { total: 120, types: 10, layers: 11 },
+          { total: 126, types: 10, layers: 11 },
+          { total: 132, types: 10, layers: 12 },
+          { total: 138, types: 10, layers: 12 },
+          { total: 144, types: 10, layers: 13 },
+          { total: 150, types: 10, layers: 13 },
+          { total: 162, types: 10, layers: 14 }
+        ];
+        var TILE_W = 92, TILE_H = 92, STAGE_W = 400, STAGE_H = 520;
+        var PROP_MAX = 3;
+
+        /* ============ state ============ */
+        var level = 1;                 // current level, 1..21
+        var clearedLevels = {};        // levels beaten this session
+        var lastWin = false;           // what the end dialog is showing
+        var tiles = [];        // {id,type,x,y,layer,removed,el}
+        var tray = [];         // tile ids in tray order
+        var hold = [];         // tile ids stashed
+        var history = [];      // snapshots for undo
+        var props = { undo: PROP_MAX, shuffle: PROP_MAX, stash: PROP_MAX };
+        var propsUsed = 0;
+        var moves = 0, cleared = 0, totalTiles = 0;
+        var startedAt = 0, elapsed = 0, timerId = null, playing = false;
+        var busy = false;      // input lock while a triple is resolving
+        var gameSeq = 0;       // bumped on every new game; kills stale timeouts
+        var loseStuck = false; // lose dialog wording: dead end vs full tray
+        var best = {};         // per-level best seconds (session only)
+        var soundOn = true;
+        // praise is graded by SPEED, not by streak length: each triple
+        // that lands within FAST_GAP_MS of the previous one climbs one
+        // rung of the ladder; a slower triple (or the first) is "Great!"
+        var FAST_GAP_MS = 2000;
+        var speedChain = 0;    // consecutive fast triples (1 = the opening Great)
+        var lastMatchAt = 0;   // Date.now() of the previous triple
+        // prop rewards are earned by SPEED over the whole level, not by
+        // a lucky streak mid-game: clear the level inside its time
+        // limit (CLEAR_SEC_PER_TRIPLE seconds per triple — the pace of
+        // a run full of fast Unbelievable combos) and the NEXT game
+        // starts with +1 use on every prop. A slower clear earns
+        // nothing at all. The bonus is banked, never stacked: at most
+        // one pending +1 at a time.
+        var CLEAR_SEC_PER_TRIPLE = 5;
+        var pendingBonus = false;  // a fast clear banked +1 for the next game
+        var winFast = false;       // the win being shown beat the limit
+        var winLimit = 0;          // that limit, for the dialog wording
+        function clearTimeLimit(){ return Math.ceil(totalTiles / 3) * CLEAR_SEC_PER_TRIPLE; }
+
+        /* ============ dom ============ */
+        var stage = document.getElementById("stage");
+        var trayEl = document.getElementById("tray");
+        var holdRow = document.getElementById("holdRow");
+        var holdEl = document.getElementById("hold");
+        var statLevel = document.getElementById("statLevel");
+        var statLeft = document.getElementById("statLeft");
+        var statTime = document.getElementById("statTime");
+        var statCleared = document.getElementById("statCleared");
+        var statBest = document.getElementById("statBest");
+        var progBar = document.getElementById("progBar");
+        var mask = document.getElementById("mask");
+        var toastEl = document.getElementById("toast");
+
+        /* ============ audio ============ */
+        var actx = null;
+        function ac(){
+          if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+          if(actx && actx.state === "suspended") actx.resume();
+          return actx;
+        }
+        function tone(freq, dur, type, vol, delay){
+          if(!soundOn) return;
+          var c = ac(); if(!c) return;
+          var t = c.currentTime + (delay||0);
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol||0.16, t+0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+          o.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t+dur+0.05);
+        }
+        /* ---- original bright sound kit, synthesised live ---------
+           Every effect below is composed and rendered in code at
+           tap time — no sampled or borrowed audio files. The house
+           style follows the cheerful match-3 sound language the
+           player asked to echo: a match rings like a xylophone bar
+           struck under glass bells with a wind-chime sparkle on
+           top, fast chains climb the pentatonic scale rung by
+           rung, a cleared level gets a little trumpet fanfare,
+           and a lost run drops away in quick descending notes.
+           Light, bright and healing throughout — nothing harsh. */
+        // glass bell: pure sine fundamental + inharmonic partials
+        // (×2.76, ×5.4) that die away faster than the fundamental,
+        // over a long gentle decay — the "glass" ring
+        function bellTone(freq, delay, vol, dur){
+          if(!soundOn) return;
+          var c = ac(); if(!c) return;
+          var t = c.currentTime + (delay||0);
+          var d = dur || 0.55;
+          [[1, 1], [2.76, 0.38], [5.4, 0.13]].forEach(function(part){
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(freq * part[0], t);
+            var pd = d * (part[0] === 1 ? 1 : 0.45);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime((vol||0.15) * part[1], t + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + pd);
+            o.connect(g); g.connect(c.destination);
+            o.start(t); o.stop(t + pd + 0.05);
+          });
+        }
+        // xylophone bar: woody fundamental with a strong ×3.9
+        // partial and a very fast decay — the crisp "tok" body
+        // under every bell
+        function xyloTone(freq, delay, vol){
+          if(!soundOn) return;
+          var c = ac(); if(!c) return;
+          var t = c.currentTime + (delay||0);
+          [[1, "sine", 1, 0.16], [3.9, "triangle", 0.3, 0.05]].forEach(function(part){
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = part[1];
+            o.frequency.setValueAtTime(freq * part[0], t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime((vol||0.16) * part[2], t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + part[3]);
+            o.connect(g); g.connect(c.destination);
+            o.start(t); o.stop(t + part[3] + 0.05);
+          });
+        }
+        // one struck note of the match kit: xylophone body + glass
+        // bell ring together, the pairing that makes a match sound
+        // crisp and sweet instead of like a plain beep
+        function matchNote(freq, delay, vol){
+          xyloTone(freq, delay, vol);
+          bellTone(freq, delay, vol * 0.85, 0.5);
+        }
+        // wind-chime sparkle: a few very high pentatonic bells
+        // scattered over ~0.3s with long decays, played over the
+        // top matches and the fanfare — never twice the same
+        var CHIME_FREQS = [1567.98, 1760, 2093, 2349.32, 2637.02, 3135.96];
+        function chimeSparkle(delay, count, vol){
+          var n = count || 4;
+          for(var i = 0; i < n; i++){
+            var f = CHIME_FREQS[Math.floor(Math.random() * CHIME_FREQS.length)];
+            bellTone(f, (delay||0) + Math.random() * 0.3, (vol||0.05) * (0.7 + Math.random() * 0.6), 0.9);
+          }
+        }
+        // little trumpet: sawtooth through a lowpass that opens
+        // with the note's attack (the brass "wah" bloom), held a
+        // touch longer than a bell — fanfare only
+        function brassTone(freq, delay, dur, vol){
+          if(!soundOn) return;
+          var c = ac(); if(!c) return;
+          var t = c.currentTime + (delay||0);
+          var o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(freq, t);
+          flt.type = "lowpass"; flt.Q.value = 1.1;
+          flt.frequency.setValueAtTime(freq * 1.6, t);
+          flt.frequency.exponentialRampToValueAtTime(freq * 4.5, t + 0.07);
+          flt.frequency.exponentialRampToValueAtTime(freq * 2.2, t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol||0.11, t + 0.045);
+          g.gain.setValueAtTime(vol||0.11, t + Math.max(0.05, dur - 0.07));
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(flt); flt.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t + dur + 0.05);
+        }
+        // the ladder every match climbs: C major pentatonic, two
+        // octaves — bright and consonant at any rung, so a rising
+        // chain always sounds like good news
+        var MATCH_SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
+        function sfx(name){
+          if(name==="tap"){
+            // a single soft wooden tick with a glass edge
+            xyloTone(659.25, 0, 0.13);
+            bellTone(1318.51, 0, 0.045, 0.22);
+          }
+          else if(name==="match"){
+            matchNote(MATCH_SCALE[2], 0, 0.16);
+            matchNote(MATCH_SCALE[4], 0.06, 0.16);
+            matchNote(MATCH_SCALE[6], 0.12, 0.15);
+          }
+          else if(name==="win"){
+            // cheerful trumpet fanfare: C–E–G up, a held high C
+            // with a G sparkle under it, bells and a chime wash
+            // over the top — celebration, not just a jingle.
+            // Snapped tighter again with the rest of the win beat:
+            // the steps land 0.06s apart and the held note is
+            // shorter still, so the fanfare hits like an instant
+            // victory sting instead of strolling
+            brassTone(523.25, 0, 0.09, 0.11);
+            brassTone(659.25, 0.06, 0.09, 0.11);
+            brassTone(783.99, 0.12, 0.09, 0.12);
+            brassTone(1046.5, 0.18, 0.26, 0.13);
+            brassTone(783.99, 0.18, 0.26, 0.06);
+            bellTone(1046.5, 0.18, 0.07, 0.5);
+            bellTone(1318.51, 0.24, 0.06, 0.5);
+            chimeSparkle(0.16, 5, 0.05);
+          }
+          else if(name==="lose"){ tone(320,.25,"sawtooth",.07); tone(210,.4,"sawtooth",.07,.14); }
+          else if(name==="prop"){
+            matchNote(659.25, 0, 0.11);
+            matchNote(880, 0.06, 0.11);
+          }
+          else if(name==="err"){
+            // a soft low wooden thud, kept gentle — a covered
+            // tile is a nudge, not an alarm
+            xyloTone(196, 0, 0.12);
+            tone(147, .12, "sine", .07);
+          }
+          // THE elimination sound, exactly as the player specced
+          // it: a SHORT melody on the crisp pairing of xylophone
+          // and wind chime — three quick wooden-bell notes
+          // climbing, then one high glass bell ringing out over
+          // the top, the whole figure done in about a third of a
+          // second. And on a combo chain ("暴击") the melody
+          // climbs a tier in PITCH with every rung: each faster
+          // triple starts two pentatonic steps higher than the
+          // last, and the wind-chime sparkle thickens as the
+          // chain grows, so a hot streak literally rings higher
+          // and brighter note for note
+          else if(name==="combo"){
+            var start = Math.min((Math.max(speedChain, 1) - 1) * 2, 5);
+            matchNote(MATCH_SCALE[start], 0, 0.17);
+            matchNote(MATCH_SCALE[start + 2], 0.05, 0.17);
+            matchNote(MATCH_SCALE[start + 4], 0.10, 0.16);
+            bellTone(MATCH_SCALE[start + 4], 0.16, 0.07, 0.6);
+            if(speedChain >= 2) chimeSparkle(0.08, 2 + Math.min(speedChain, 3), 0.045);
+          }
+        }
+
+        /* ============ praise voice + popup ============ */
+        // fixed praise ladder: the word shown is exactly the word the
+        // matching clip says. The ladder is the four-rung set of the
+        // cheerful reference games — Great · Excellent · Amazing ·
+        // Unbelievable — and the FIRST triple of a chain already
+        // lands on Great: there is no Good rung. The rung is chosen
+        // by speed: a triple that follows the previous one within
+        // FAST_GAP_MS climbs a rung; a slow triple or the first one
+        // of the game restarts at Great. The Great clip says
+        // "Great!" and nothing else — an earlier take opened with
+        // a "Wow!" gasp and the player asked for it cut, so the
+        // recording itself was trimmed to the word alone. The
+        // clips are a CHILD's voice — one bright,
+        // high-pitched, happy little-girl voice for every rung,
+        // re-recorded for this pass in a livelier, more playful
+        // take and pitched a touch up so it reads as a young girl
+        // rather than an adult — each rung spoken a touch faster
+        // than the one below (109→121%), so the energy rises gently
+        // up the ladder while the voice itself stays the same. The
+        // win shout uses the same child voice, so every spoken word
+        // in the game comes from one little girl. All clips are
+        // original recordings made for this game; only the style
+        // is borrowed.
+        // The popup climbs with it: every rung sets a bigger --ps
+        // size and a heavier t1..t4 outline/shadow class, so the
+        // hierarchy is visible on screen, not just heard. The
+        // COLOUR does not climb: every rung is the same solid
+        // yellow, flat, no gradient — the player asked for one
+        // pure colour from the first tier to the last.
+        // The word pops in with a quick overshoot bounce instead
+        // of fading. "COMBO ×n" is shown on screen only — never
+        // spoken.
+        var PRAISE = [
+          { word: "Great!",        size: "clamp(22px,6.2vw,28px)", au: "auGreat" },
+          { word: "Excellent!",    size: "clamp(26px,7.2vw,33px)", au: "auExcellent" },
+          { word: "Amazing!",      size: "clamp(29px,8vw,37px)",    au: "auAmazing" },
+          { word: "Unbelievable!", size: "clamp(33px,9.2vw,43px)", au: "auUnbelievable" }
+        ];
+        var praiseEl = document.getElementById("praise");
+        var praiseWordEl = document.getElementById("praiseWord");
+        var praiseComboEl = document.getElementById("praiseCombo");
+        var praiseTimer = null;
+        var currentVoice = null;
+        function playVoice(id, delayMs){
+          if(!soundOn) return;
+          var el = document.getElementById(id);
+          if(!el) return;
+          var start = function(){
+            if(!soundOn) return;
+            if(currentVoice && currentVoice !== el){
+              try{ currentVoice.pause(); currentVoice.currentTime = 0; }catch(e){}
+            }
+            currentVoice = el;
+            try{ el.currentTime = 0; el.play(); }catch(e){}
+          };
+          if(delayMs) setTimeout(start, delayMs); else start();
+        }
+        // the tragic ending for a lost run: one pre-composed clip,
+        // cut to exactly ONE second at the player's request and
+        // re-composed quick and descending in the reference
+        // games' manner — seven rapid minor steps down
+        // (dun-dun-dun-dun-dun-dun-dun) plus a low sagging tail,
+        // done. The line of cuts behind it: a slow ~5s sad phrase
+        // dragged, a fast ~1.9s sting still felt long; at 1.0s
+        // the tragedy lands and is over. It replaces the old
+        // two-tone synth buzz, which sounded like an error beep
+        // rather than an ending
+        var loseMusic = document.getElementById("auLose");
+        function playLoseMusic(){
+          if(currentVoice){ try{ currentVoice.pause(); }catch(e){} currentVoice = null; }
+          if(!soundOn || !loseMusic) return;
+          try{ loseMusic.currentTime = 0; loseMusic.play(); }catch(e){}
+        }
+        function stopLoseMusic(){
+          if(loseMusic){ try{ loseMusic.pause(); loseMusic.currentTime = 0; }catch(e){} }
+        }
+
+        /* ============ no background music ============ */
+        // the player asked for the background music OFF, entirely:
+        // there is no music loop, no element and no starter — the
+        // game plays effects and voices only, and the sound toggle
+        // below governs just those.
+
+        /* ============ win celebration ============ */
+        // clearing a level gets a real celebration: the recorded
+        // voice shouts "Congratulations!" over the win fanfare, the
+        // rose-red word pops over the meadow, and confetti rains
+        // over the whole screen. The final triple's praise popup
+        // steps aside so the two never overlap. Confetti pieces
+        // animate only their own transforms inside a fixed overlay
+        // — the page layout never moves — and reduced-motion skips
+        // the rain entirely, keeping the word and the voice.
+        // The whole beat was cut by half a second at the player's
+        // request and made snappier throughout, then cut once more
+        // ("make Congratulations shorter — instant victory"): the
+        // voice clip itself was re-rendered at 1.3× tempo (0.89s,
+        // was 1.16s) and starts at delay ZERO, the word is gone by
+        // 0.6s, the dialog lands at 0.65s and the confetti falls
+        // faster, layer cleared at 2.4s.
+        var celebrateEl = document.getElementById("celebrate");
+        var confettiLayer = document.getElementById("confettiLayer");
+        var celebrateTimer = null;
+        var CONFETTI_COLORS = ["#ff5d8f","#ffb300","#3ecf6f","#2f9df4","#8e24c9","#ff7a1a","#ffd83d"];
+        function celebrate(){
+          praiseEl.classList.remove("show");
+          clearTimeout(praiseTimer);
+          playVoice("auCongrats", 0);
+          celebrateEl.classList.remove("show");
+          void celebrateEl.offsetWidth;
+          celebrateEl.classList.add("show");
+          clearTimeout(celebrateTimer);
+          celebrateTimer = setTimeout(function(){ celebrateEl.classList.remove("show"); }, 600);
+          if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          confettiLayer.innerHTML = "";
+          for(var i = 0; i < 30; i++){
+            var p = document.createElement("i");
+            if(i % 3 === 0) p.className = "round";
+            p.style.left = (2 + Math.random() * 96) + "%";
+            p.style.setProperty("--c", CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
+            p.style.setProperty("--x", (Math.random() * 120 - 60).toFixed(0) + "px");
+            p.style.setProperty("--r", (360 + Math.random() * 540).toFixed(0) + "deg");
+            p.style.setProperty("--d", (1.0 + Math.random() * 0.9).toFixed(2) + "s");
+            p.style.setProperty("--dl", (Math.random() * 0.2).toFixed(2) + "s");
+            confettiLayer.appendChild(p);
+          }
+          setTimeout(function(){ confettiLayer.innerHTML = ""; }, 2400);
+        }
+        function praise(){
+          var rung = Math.min(speedChain, PRAISE.length);
+          var tier = PRAISE[rung - 1];
+          sfx("combo");
+          playVoice(tier.au, 0);
+          praiseWordEl.textContent = tier.word;
+          praiseComboEl.textContent = speedChain >= 2 ? ("COMBO ×" + speedChain) : "";
+          praiseEl.style.setProperty("--ps", tier.size);
+          for(var k = 1; k <= PRAISE.length; k++) praiseEl.classList.remove("t" + k);
+          praiseEl.classList.add("t" + rung);
+          praiseEl.classList.remove("show");
+          void praiseEl.offsetWidth;   // commit the fade-out state before fading back in
+          praiseEl.classList.add("show");
+          clearTimeout(praiseTimer);
+          praiseTimer = setTimeout(function(){ praiseEl.classList.remove("show"); }, 1100);
+        }
+
+        /* ============ helpers ============ */
+        var toastTimer = null;
+        function toast(msg){
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 1900);
+        }
+        function fmt(s){
+          var m = Math.floor(s/60), r = s%60;
+          return (m<10?"0":"")+m+":"+(r<10?"0":"")+r;
+        }
+        function shuffleArr(a){
+          for(var i=a.length-1;i>0;i--){
+            var j = Math.floor(Math.random()*(i+1));
+            var t = a[i]; a[i]=a[j]; a[j]=t;
+          }
+          return a;
+        }
+
+        /* ============ level generation ============ */
+        function levelTag(n){
+          if(n <= 5) return "入门";
+          if(n <= 10) return "进阶";
+          if(n <= 15) return "困难";
+          if(n <= 20) return "高难";
+          return "终极";
+        }
+        // a level unlocks only once the previous one has been beaten;
+        // level 1 is always open, cleared levels stay replayable
+        function isUnlocked(n){
+          return n === 1 || !!clearedLevels[n - 1];
+        }
+        var levelStrip = document.getElementById("levelStrip");
+        function renderLevels(){
+          statLevel.textContent = level + " / " + LEVELS.length;
+          levelStrip.innerHTML = "";
+          for(var n = 1; n <= LEVELS.length; n++){
+            (function(n){
+              var chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "lv-chip";
+              chip.textContent = n;
+              var unlocked = isUnlocked(n);
+              if(clearedLevels[n]) chip.classList.add("done");
+              if(n === level) chip.classList.add("cur");
+              if(!unlocked) chip.classList.add("locked");
+              chip.setAttribute("aria-label", unlocked ? ("第 " + n + " 关") : ("第 " + n + " 关，未解锁"));
+              chip.addEventListener("click", function(){ goLevel(n); });
+              levelStrip.appendChild(chip);
+            })(n);
+          }
+          var cur = levelStrip.querySelector(".cur");
+          if(cur){
+            levelStrip.scrollLeft = cur.offsetLeft - levelStrip.clientWidth / 2 + cur.clientWidth / 2;
+          }
+        }
+        // jump to any unlocked level from the strip: beaten levels
+        // stay unlocked for the whole session, so a lost run never
+        // sends the player back to level 1 — they pick up again at
+        // any level they have already opened
+        function goLevel(n){
+          if(!isUnlocked(n)){
+            sfx("err");
+            toast("第 " + n + " 关还没解锁，先通关第 " + (n - 1) + " 关");
+            return;
+          }
+          if(n === level && playing){
+            toast("正在打第 " + n + " 关");
+            return;
+          }
+          level = n;
+          newGame();
+        }
+
+        // how far each buried layer steps DOWN under the fruit above
+        // it: big enough that every layer shows as its own shaded
+        // band under the pile — the "shadow underneath" that tells
+        // the player how deep the pile goes
+        var PEEK_Y = 17;
+        function gridFor(n){
+          if(n <= 9)  return [3, 3];
+          if(n <= 12) return [3, 4];
+          if(n <= 16) return [4, 4];
+          if(n <= 20) return [4, 5];
+          return [4, 6];
+        }
+        function genPositions(count, layers){
+          // The whole level dealt at once as a field of PILES spread
+          // over the whole meadow. Two earlier deals failed in
+          // opposite ways: scattering each layer over one wide grid
+          // left buried fruit sitting BESIDE the fruit covering it
+          // (a detached dark blob — the "断层"), and stacking every
+          // pile at the level's max depth produced only a handful of
+          // piles, so the board showed just a few fruit.
+          // This deal instead:
+          //  - uses MANY piles of moderate height (about half the
+          //    level's layer cap), spread on a grid that fills the
+          //    meadow — level 1 shows 12 pile tops, the last level
+          //    24, each with its shaded layers underneath;
+          //  - steps every buried layer a fixed 17px straight DOWN
+          //    and never sideways, so a buried fruit
+          //    always peeks out from directly underneath the fruit
+          //    on top of it as a shadow band, layer under layer;
+          //  - gives every tile a single global z: piles nearer the
+          //    bottom of the screen sit wholly in front of piles
+          //    behind them, and inside a pile the top fruit is wholly
+          //    in front of the ones below. Occlusion is consistent
+          //    everywhere, so no fruit ever clips through another
+          //    (the old per-pile layer numbers interleaved between
+          //    neighbouring piles — that interleaving WAS the 穿模).
+          var avgH = Math.max(2, Math.round(layers * 0.5));
+          var grid = gridFor(Math.ceil(count / avgH));
+          var COLS = grid[0], ROWS = grid[1];
+          var nStacks = Math.min(Math.ceil(count / avgH), COLS * ROWS);
+          var baseH = Math.floor(count / nStacks);
+          var rem = count - baseH * nStacks;
+          var heights = [];
+          for(var s=0; s<nStacks; s++) heights.push(baseH + (s < rem ? 1 : 0));
+          shuffleArr(heights);
+          var maxH = Math.max.apply(null, heights);
+          var maxPeek = (maxH - 1) * PEEK_Y;
+
+          var stepX = COLS > 1 ? Math.min(96, (STAGE_W - TILE_W - 16) / (COLS - 1)) : 0;
+          var stepY = ROWS > 1 ? Math.min(108, (STAGE_H - TILE_H - 30 - maxPeek) / (ROWS - 1)) : 0;
+          var playW = TILE_W + (COLS - 1) * stepX;
+          var playH = TILE_H + (ROWS - 1) * stepY + maxPeek;
+          var baseX = Math.round((STAGE_W - playW) / 2);
+          var baseY = Math.round((STAGE_H - playH) / 2);
+
+          var cells = [];
+          for(var gy=0; gy<ROWS; gy++) for(var gx=0; gx<COLS; gx++) cells.push({gx:gx, gy:gy});
+          shuffleArr(cells);
+
+          var pos = [];
+          for(var p=0; p<nStacks; p++){
+            var h = heights[p];
+            var cell = cells[p];
+            var cx = baseX + cell.gx * stepX;
+            var cy = baseY + cell.gy * stepY;
+            var pileZ = (cell.gy * 10 + cell.gx) * 100;
+            for(var L=0; L<h; L++){
+              var down = h - 1 - L;   // layers beneath this tile
+              // every layer at the pile's exact x, stepping straight
+              // DOWN only: a sideways lean multiplied by depth (and
+              // the old random jitter) drifted deep layers tens of
+              // pixels into the neighbouring pile, where they sliced
+              // through its fruit — the 穿模 players kept reporting
+              var x = cx;
+              var y = cy + PEEK_Y * down;
+              if(x < 0) x = 0;
+              if(y < 0) y = 0;
+              if(x + TILE_W > STAGE_W) x = STAGE_W - TILE_W;
+              if(y + TILE_H > STAGE_H) y = STAGE_H - TILE_H;
+              pos.push({x: Math.round(x), y: Math.round(y), layer: L, stack: p, z: pileZ + L});
+            }
+          }
+          return pos;
+        }
+
+        function newGame(){
+          var cfg = LEVELS[level - 1];
+          totalTiles = cfg.total;
+          var positions = genPositions(cfg.total, cfg.layers);
+          totalTiles = positions.length - (positions.length % 3);
+          positions = positions.slice(0, totalTiles);
+
+          // build type list: triples only, so the board is always clearable in principle
+          var types = [];
+          for(var i=0;i<totalTiles;i+=3){
+            var t = Math.floor(Math.random()*cfg.types);
+            types.push(t,t,t);
+          }
+          shuffleArr(types);
+
+          tiles = positions.map(function(p, idx){
+            return { id: idx, type: types[idx], x: p.x, y: p.y, layer: p.layer, stack: p.stack, z: p.z, removed: false, el: null };
+          });
+          tray = []; hold = []; history = [];
+          props = { undo: PROP_MAX, shuffle: PROP_MAX, stash: PROP_MAX };
+          var bonusApplied = false;
+          if(pendingBonus){
+            // last game was cleared inside its time limit: the banked
+            // reward lands now, +1 use on every prop for this game
+            pendingBonus = false; bonusApplied = true;
+            props.undo++; props.shuffle++; props.stash++;
+          }
+          propsUsed = 0; moves = 0; cleared = 0;
+          speedChain = 0; lastMatchAt = 0;
+          praiseEl.classList.remove("show");
+          celebrateEl.classList.remove("show");
+          confettiLayer.innerHTML = "";
+          if(currentVoice){ try{ currentVoice.pause(); }catch(e){} currentVoice = null; }
+          stopLoseMusic();
+          gameSeq++; busy = false; loseStuck = false;
+          elapsed = 0; startedAt = Date.now(); playing = true;
+          mask.classList.remove("show");
+          renderLevels();
+          renderBoard();
+          renderTray(); renderHold(); renderStats(); renderProps();
+          startTimer();
+          if(bonusApplied){
+            setTimeout(function(){
+              sfx("prop");
+              toast("极速过关奖励到账：本关移出、撤回、洗牌各 +1 次！");
+              ["undoBtn","shuffleBtn","stashBtn"].forEach(function(id){
+                var b = document.getElementById(id);
+                b.classList.remove("rewarded");
+                void b.offsetWidth;
+                b.classList.add("rewarded");
+              });
+            }, 90);
+          }
+        }
+
+        /* ============ board logic ============ */
+        // how deep a tile is buried (0 = on the surface, free to
+        // tap), judged with the SAME global z that paints the tiles:
+        // a tile is covered only by a tile that is actually drawn in
+        // front of it and overlaps it closely. Inside its own pile
+        // the depth is the number of layers still above it (that is
+        // what grades the shadow); a tile from a pile in front can
+        // also sit on it, counting as one layer. Neighbouring piles
+        // are spaced wider than these thresholds, so a pile top is
+        // always free — and what the player sees is exactly what the
+        // tap test sees, no fruit hidden or exposed by mistake.
+        function coverDepth(tile){
+          var d = 0;
+          for(var i=0;i<tiles.length;i++){
+            var o = tiles[i];
+            if(o.removed || o.id === tile.id || o.z <= tile.z) continue;
+            if(Math.abs(o.x - tile.x) < TILE_W*0.62 && Math.abs(o.y - tile.y) < TILE_H*0.58){
+              var dd = (o.stack === tile.stack) ? (o.layer - tile.layer) : 1;
+              if(dd > d) d = dd;
+            }
+          }
+          return d;
+        }
+        function isCovered(tile){ return coverDepth(tile) > 0; }
+        var DEPTH_CLASSES = ["d1","d2","d3","d4","d5"];
+        function setDepthClass(el, depth){
+          DEPTH_CLASSES.forEach(function(c){ el.classList.remove(c); });
+          if(depth > 0) el.classList.add("d" + Math.min(depth, 5));
+        }
+        function remainingCount(){
+          var n = 0;
+          tiles.forEach(function(t){ if(!t.removed) n++; });
+          return n;
+        }
+
+        // free tiles are real buttons; covered/removed tiles are plain blocks,
+        // so a buried tile is never presented as a tappable control
+        function buildTileEl(t, interactive){
+          var d = document.createElement(interactive ? "button" : "div");
+          d.className = "tile";
+          if(interactive){
+            d.type = "button";
+            d.setAttribute("aria-label", "牌");
+            d.addEventListener("click", function(){ onTileTap(t.id); });
+          }
+          var im = faceImg(t.type);
+          im.className = "fruit-img";
+          d.appendChild(im);
+          d.style.setProperty("--lift", t.layer);
+          // one slight angle per pile, shared by every layer in it,
+          // so a buried fruit's silhouette stays aligned with the
+          // fruit covering it instead of a corner poking out sideways
+          d.style.setProperty("--rot", (((t.stack * 29) % 7) - 3) + "deg");
+          d.style.left = (t.x/STAGE_W*100) + "%";
+          d.style.top = (t.y/STAGE_H*100) + "%";
+          d.style.width = (TILE_W/STAGE_W*100) + "%";
+          d.style.height = (TILE_H/STAGE_H*100) + "%";
+          d.style.zIndex = t.z + 1;
+          return d;
+        }
+        function swapTileEl(t, interactive){
+          var old = t.el;
+          var d = buildTileEl(t, interactive);
+          if(t.removed) d.classList.add("gone");
+          else {
+            d.classList.toggle("covered", !interactive);
+            d.classList.toggle("free", interactive);
+            setDepthClass(d, coverDepth(t));
+          }
+          if(old && old.parentNode) old.parentNode.replaceChild(d, old);
+          else stage.appendChild(d);
+          t.el = d;
+        }
+        function renderBoard(){
+          stage.innerHTML = "";
+          var sorted = tiles.slice().sort(function(a,b){ return a.z - b.z; });
+          sorted.forEach(function(t){
+            t.el = buildTileEl(t, true);
+            stage.appendChild(t.el);
+          });
+          refreshCover();
+        }
+        function refreshCover(){
+          tiles.forEach(function(t){
+            if(!t.el) return;
+            if(t.removed){
+              if(t.el.tagName === "BUTTON") swapTileEl(t, false);
+              else t.el.classList.add("gone");
+              return;
+            }
+            var depth = coverDepth(t);
+            var cov = depth > 0;
+            var isBtn = t.el.tagName === "BUTTON";
+            if(cov && isBtn) swapTileEl(t, false);
+            else if(!cov && !isBtn) swapTileEl(t, true);
+            else {
+              t.el.classList.toggle("covered", cov);
+              t.el.classList.toggle("free", !cov);
+              setDepthClass(t.el, depth);
+            }
+          });
+        }
+
+        function onTileTap(id){
+          if(!playing || busy) return;
+          var t = tiles[id];
+          if(!t || t.removed) return;
+          if(isCovered(t)){ sfx("err"); toast("这张牌被压住了，先消掉上面的牌"); return; }
+          if(tray.length >= 7){ sfx("err"); return; }
+
+          history.push({
+            tileId: id,
+            tray: tray.slice(),
+            hold: hold.slice(),
+            cleared: cleared,
+            moves: moves
+          });
+          if(history.length > 60) history.shift();
+
+          t.removed = true;
+          moves++;
+          sfx("tap");
+          if(t.el){ t.el.classList.add("gone"); }
+
+          // insert grouped: keep same types together like the original game
+          var insertAt = tray.length;
+          for(var i=tray.length-1;i>=0;i--){
+            if(tiles[tray[i]].type === t.type){ insertAt = i+1; break; }
+          }
+          tray.splice(insertAt, 0, id);
+
+          refreshCover();
+          renderTray(); renderStats();
+
+          // triple match?
+          var same = tray.filter(function(x){ return tiles[x].type === t.type; });
+          if(same.length === 3){
+            resolveMatch(t.type);
+          } else {
+            // ordinary taps don't touch the praise ladder: only the
+            // time gap between triples decides the next word
+            checkEnd();
+          }
+        }
+
+        // Remove exactly the three tiles that formed the triple — by id,
+        // never "every tile of this type currently in the tray". Input is
+        // locked while the match animation runs: the old code filtered by
+        // type inside a bare 240ms timeout, so a fast extra tap of the
+        // same fruit (or a stash / shuffle) inside that window made the
+        // delayed cleanup swallow tiles it shouldn't, while cleared only
+        // went up by 3. Those tiles vanished for good, the board emptied
+        // with an unmatchable leftover in the tray, and the game hung
+        // with no win and no loss.
+        function resolveMatch(type){
+          var ids = tray.filter(function(x){ return tiles[x].type === type; }).slice(0, 3);
+          if(ids.length < 3) return;
+          busy = true;
+          renderProps();
+          var seq = gameSeq;
+          setTimeout(function(){
+            if(seq !== gameSeq) return;   // a new game started meanwhile
+            busy = false;
+            tray = tray.filter(function(x){ return ids.indexOf(x) === -1; });
+            cleared += 3;
+            // speed grading: this triple climbs the praise ladder only
+            // if it landed within FAST_GAP_MS of the previous triple;
+            // otherwise the chain restarts at Great
+            var now = Date.now();
+            speedChain = (lastMatchAt && now - lastMatchAt <= FAST_GAP_MS) ? speedChain + 1 : 1;
+            lastMatchAt = now;
+            // the chain only drives the praise word and voice now —
+            // prop rewards are decided by the whole level's clear
+            // time when the game is won (see winGame)
+            praise();
+            renderTray(); renderStats();
+            checkEnd();
+          }, 240);
+        }
+
+        function checkEnd(){
+          if(!playing || busy) return;
+          if(remainingCount() === 0 && tray.length === 0 && hold.length === 0){
+            winGame();
+          } else if(tray.length >= 7){
+            // tray full and no pending triple (triples resolve above before this can persist)
+            var counts = {};
+            var hasTriple = false;
+            tray.forEach(function(id){ var ty = tiles[id].type; counts[ty]=(counts[ty]||0)+1; if(counts[ty]>=3) hasTriple = true; });
+            if(!hasTriple) loseGame(false);
+          } else if(remainingCount() === 0 && hold.length === 0 && tray.length > 0){
+            // safety net: nothing left to tap and nothing stashed, yet the
+            // tray still holds tiles that can never form a triple — end the
+            // game instead of leaving the player on an empty meadow
+            var c2 = {};
+            var triple2 = false;
+            tray.forEach(function(id){ var ty = tiles[id].type; c2[ty]=(c2[ty]||0)+1; if(c2[ty]>=3) triple2 = true; });
+            if(!triple2) loseGame(true);
+          }
+        }
+
+        /* ============ tray / hold rendering ============ */
+        function renderTray(){
+          trayEl.innerHTML = "";
+          for(var i=0;i<7;i++){
+            var s = document.createElement("div");
+            s.className = "slot";
+            if(i < tray.length){
+              s.appendChild(faceImg(tiles[tray[i]].type));
+            }
+            trayEl.appendChild(s);
+          }
+        }
+        function renderHold(){
+          holdRow.classList.toggle("show", hold.length > 0);
+          holdEl.innerHTML = "";
+          hold.forEach(function(id){
+            var s = document.createElement("button");
+            s.className = "slot";
+            s.type = "button";
+            s.appendChild(faceImg(tiles[id].type));
+            s.setAttribute("aria-label", "放回槽位");
+            s.addEventListener("click", function(){ returnFromHold(id); });
+            holdEl.appendChild(s);
+          });
+        }
+        function returnFromHold(id){
+          if(!playing || busy) return;
+          if(tray.length >= 7){ sfx("err"); toast("槽位满了，先消除一些再放回"); return; }
+          hold = hold.filter(function(x){ return x !== id; });
+          var ty = tiles[id].type;
+          var insertAt = tray.length;
+          for(var i=tray.length-1;i>=0;i--){
+            if(tiles[tray[i]].type === ty){ insertAt = i+1; break; }
+          }
+          tray.splice(insertAt, 0, id);
+          sfx("tap");
+          renderTray(); renderHold();
+          var same = tray.filter(function(x){ return tiles[x].type === ty; });
+          if(same.length === 3){
+            resolveMatch(ty);
+          } else {
+            checkEnd();
+          }
+        }
+
+        /* ============ props ============ */
+        function renderProps(){
+          document.getElementById("undoLeft").textContent = "剩 " + props.undo + " 次";
+          document.getElementById("shuffleLeft").textContent = "剩 " + props.shuffle + " 次";
+          document.getElementById("stashLeft").textContent = "剩 " + props.stash + " 次";
+          document.getElementById("undoBtn").disabled = props.undo <= 0 || history.length === 0 || !playing || busy;
+          document.getElementById("shuffleBtn").disabled = props.shuffle <= 0 || !playing || busy;
+          document.getElementById("stashBtn").disabled = props.stash <= 0 || tray.length === 0 || !playing || busy;
+        }
+        document.getElementById("undoBtn").addEventListener("click", function(){
+          if(busy || props.undo <= 0 || !history.length) return;
+          var h = history.pop();
+          var t = tiles[h.tileId];
+          t.removed = false;
+          if(t.el){ t.el.classList.remove("gone"); }
+          tray = h.tray; hold = h.hold; cleared = h.cleared; moves = h.moves;
+          props.undo--; propsUsed++;
+          sfx("prop");
+          refreshCover(); renderTray(); renderHold(); renderStats(); renderProps();
+          toast("已撤销一步");
+        });
+        document.getElementById("shuffleBtn").addEventListener("click", function(){
+          if(busy || props.shuffle <= 0) return;
+          var rest = tiles.filter(function(t){ return !t.removed; });
+          if(rest.length < 2){ toast("没剩几张牌了，不用洗"); return; }
+          var types = shuffleArr(rest.map(function(t){ return t.type; }));
+          rest.forEach(function(t, i){
+            t.type = types[i];
+            var im = t.el && t.el.querySelector("img");
+            if(im) im.src = FACES[t.type];
+          });
+          props.shuffle--; propsUsed++;
+          sfx("prop");
+          renderProps();
+          toast("牌面已重新洗牌");
+        });
+        document.getElementById("stashBtn").addEventListener("click", function(){
+          if(busy || props.stash <= 0 || tray.length === 0) return;
+          var n = Math.min(3, tray.length);
+          var out = tray.splice(0, n);
+          hold = hold.concat(out);
+          props.stash--; propsUsed++;
+          sfx("prop");
+          renderTray(); renderHold(); renderProps();
+          toast("已移出 " + n + " 张到暂存区，点暂存牌可放回");
+        });
+
+        /* ============ stats / timer ============ */
+        function renderStats(){
+          var left = remainingCount();
+          statLeft.textContent = left;
+          statCleared.textContent = cleared;
+          statBest.textContent = best[level] ? fmt(best[level]) : "—";
+          var done = totalTiles ? (totalTiles - left - tray.length - hold.length) / totalTiles : 0;
+          progBar.style.width = Math.round(Math.max(0, Math.min(1, done)) * 100) + "%";
+          renderProps();
+        }
+        function startTimer(){
+          stopTimer();
+          timerId = setInterval(function(){
+            if(!playing) return;
+            elapsed = Math.floor((Date.now() - startedAt) / 1000);
+            statTime.textContent = fmt(elapsed);
+          }, 500);
+          statTime.textContent = "00:00";
+        }
+        function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+
+        /* ============ win / lose ============ */
+        function stars(){
+          if(propsUsed === 0) return 3;
+          if(propsUsed <= 2) return 2;
+          return 1;
+        }
+        function showDialog(win){
+          lastWin = win;
+          var isLast = level >= LEVELS.length;
+          document.getElementById("dlgEmoji").textContent = win ? (isLast ? "🏆" : "🎉") : "😵";
+          document.getElementById("dlgTitle").textContent = win
+            ? (isLast ? "21 关全通关！" : "第 " + level + " 关过关！")
+            : (loseStuck ? "没有可消的牌了" : "槽位塞满了");
+          document.getElementById("dlgStars").textContent = win ? ("★★★".slice(0, stars()) + "☆☆☆".slice(0, 3 - stars())) : "";
+          document.getElementById("dlgText").textContent = win
+            ? (isLast
+              ? "最难的第 21 关也消完了，21 关全部拿下！所有关卡都解锁了，选关条里点哪关打哪关。"
+              : "本关的牌全消完了。下一关是 " + LEVELS[level].total + " 张牌、叠 " + LEVELS[level].layers + " 层，更难了。")
+            : (loseStuck
+              ? "牌堆和暂存区都空了，槽里剩下的牌凑不成三个一组，这一局走不下去了。已经打过的关都解锁了，点下面选关条里的关卡接着打，不用从第 1 关重来。"
+              : "第 " + level + " 关没能过。已经打过的关都解锁了，点下面选关条里的关卡接着打，不用从第 1 关重来。");
+          if(win){
+            document.getElementById("dlgText").textContent += winFast
+              ? " ⚡ " + fmt(elapsed) + " 过关，在 " + winLimit + " 秒限时之内！奖励已备好：下一关移出、撤回、洗牌各 +1 次。"
+              : " 本关 " + winLimit + " 秒内过关，下一关道具各 +1 次——这次用了 " + fmt(elapsed) + "，再快一点就拿到了。";
+          }
+          document.getElementById("dlgTime").textContent = fmt(elapsed);
+          document.getElementById("dlgMoves").textContent = moves;
+          document.getElementById("dlgProps").textContent = propsUsed;
+          // win and you advance to the next level; anything else
+          // closes the dialog and the player picks any unlocked
+          // level from the strip — never a forced trip back to 1
+          document.getElementById("dlgNext").textContent = win ? (isLast ? "选择关卡" : "下一关 ▶") : "选择关卡";
+          mask.classList.add("show");
+        }
+        function winGame(){
+          playing = false; stopTimer();
+          elapsed = Math.floor((Date.now() - startedAt) / 1000);
+          // the reward decision: inside the level's time limit banks
+          // +1 on every prop for the next game; outside it, nothing
+          winLimit = clearTimeLimit();
+          winFast = elapsed <= winLimit;
+          if(winFast) pendingBonus = true;
+          if(!best[level] || elapsed < best[level]) best[level] = elapsed;
+          clearedLevels[level] = true;
+          sfx("win");
+          // the celebration gets its own beat — voice, word and
+          // confetti first, the dialog right behind them — instead
+          // of the dialog swallowing the moment at 350ms. The beat
+          // is 0.65s: the player asked for the win to land almost
+          // instantly, celebration and all
+          celebrate();
+          renderLevels();
+          renderStats();
+          var seq = gameSeq;
+          setTimeout(function(){ if(seq === gameSeq) showDialog(true); }, 650);
+        }
+        function loseGame(stuck){
+          playing = false; stopTimer();
+          loseStuck = !!stuck;
+          elapsed = Math.floor((Date.now() - startedAt) / 1000);
+          playLoseMusic();
+          renderProps();
+          var seq = gameSeq;
+          setTimeout(function(){ if(seq === gameSeq) showDialog(false); }, 350);
+        }
+
+        /* ============ controls ============ */
+        // the end dialog either advances (win, with levels left) or
+        // closes so the player picks an unlocked level from the
+        // strip — losing never sends the run back to level 1
+        document.getElementById("dlgNext").addEventListener("click", function(){
+          if(lastWin && level < LEVELS.length){
+            level++;
+            newGame();
+          } else {
+            mask.classList.remove("show");
+            renderLevels();
+            toast("点选关条里已解锁的关卡，选一关接着打");
+          }
+        });
+        document.getElementById("soundBtn").addEventListener("click", function(){
+          soundOn = !soundOn;
+          this.textContent = soundOn ? "🔊" : "🔇";
+          if(!soundOn){
+            if(currentVoice){ try{ currentVoice.pause(); }catch(e){} currentVoice = null; }
+            stopLoseMusic();
+          }
+          if(soundOn) sfx("tap");
+        });
+
+        newGame();
+      })();
+    </script>
+  </body>
+</html>
