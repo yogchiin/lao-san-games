@@ -1,0 +1,8 @@
+{
+  "runtime": "static",
+  "platformVersion": 15,
+  "entry": "index.html",
+  "name": "记忆翻牌",
+  "slug": "ji-yi-fan-pai",
+  "managedCronJobs": []
+}

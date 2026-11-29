@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>记忆翻牌</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #e9f7f1;
+        --bg-deep: #d7efe3;
+        --surface: #ffffff;
+        --ink: #173d31;
+        --ink-soft: #4c6f63;
+        --mint: #2fbf8f;
+        --mint-dark: #1d9e72;
+        --mint-soft: #c9efe0;
+        --coral: #ff7a59;
+        --gold: #ffb62e;
+        --card-back-a: #35c48d;
+        --card-back-b: #1d9e72;
+        --card-face: #ffffff;
+        --card-edge: #dcebe4;
+        --shadow: 0 10px 24px rgba(23, 61, 49, .14);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d211b;
+          --bg-deep: #0a1a15;
+          --surface: #173129;
+          --ink: #e6f5ee;
+          --ink-soft: #9dc4b4;
+          --mint: #3ecf9c;
+          --mint-dark: #2fbf8f;
+          --mint-soft: #1d4636;
+          --card-face: #f4fbf7;
+          --card-edge: #2a4a3e;
+          --shadow: 0 10px 24px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(120% 60% at 50% -10%, var(--bg) 0%, var(--bg-deep) 100%);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 100%;
+      }
+
+      header { text-align: center; padding-top: 6px; }
+      h1 {
+        margin: 0;
+        font-family: "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 40px;
+        letter-spacing: .06em;
+        font-weight: 400;
+        color: var(--ink);
+      }
+      h1 .flip-char { color: var(--mint-dark); }
+      .tagline { margin: 4px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+      /* ---- stats bar ---- */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .stat {
+        background: var(--surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 8px 6px 9px;
+        text-align: center;
+      }
+      .stat .num {
+        font-size: 22px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+      .stat .lbl { font-size: 11px; color: var(--ink-soft); letter-spacing: .12em; }
+
+      /* ---- difficulty ---- */
+      .levels {
+        display: flex;
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 4px;
+        box-shadow: var(--shadow);
+        gap: 4px;
+      }
+      .levels button {
+        flex: 1;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        padding: 8px 4px;
+        cursor: pointer;
+        transition: background .18s, color .18s;
+      }
+      .levels button small { display: block; font-size: 11px; font-weight: 400; opacity: .75; }
+      .levels button.active { background: var(--mint); color: #fff; }
+      .levels button:focus-visible, .tool-btn:focus-visible, .card:focus-visible, .win-btn:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      /* ---- board ---- */
+      .board-wrap { position: relative; }
+      .preview-tip {
+        position: absolute;
+        left: 50%;
+        top: -12px;
+        transform: translateX(-50%);
+        z-index: 5;
+        background: var(--coral);
+        color: #fff;
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 6px 16px;
+        border-radius: 999px;
+        box-shadow: 0 6px 16px rgba(255, 122, 89, .4);
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .25s;
+      }
+      .preview-tip.show { opacity: 1; }
+      .board {
+        display: grid;
+        gap: 10px;
+        perspective: 900px;
+      }
+      .board.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .board.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .board.cols-5 { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+      .card {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+        font: inherit;
+      }
+      .card-inner {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        transition: transform .38s cubic-bezier(.34, 1.3, .5, 1);
+      }
+      .card.flipped .card-inner,
+      .card.matched .card-inner { transform: rotateY(180deg); }
+      .card-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .card-back {
+        background: linear-gradient(145deg, var(--card-back-a), var(--card-back-b));
+        box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 0 4px 10px rgba(23,61,49,.18);
+      }
+      .card-back::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255,255,255,.28) 2.2px, transparent 2.6px);
+        background-size: 16px 16px;
+        background-position: 4px 4px;
+      }
+      .card-back .mark {
+        position: relative;
+        font-family: "ZCOOL KuaiLe", sans-serif;
+        font-size: clamp(22px, 7vw, 34px);
+        color: rgba(255,255,255,.92);
+        text-shadow: 0 2px 0 rgba(0,0,0,.12);
+      }
+      .card-front {
+        background: var(--card-face);
+        transform: rotateY(180deg);
+        box-shadow: inset 0 0 0 2px var(--card-edge), 0 4px 10px rgba(23,61,49,.12);
+        font-size: clamp(30px, 10vw, 52px);
+        line-height: 1;
+      }
+      .board.cols-5 .card-front { font-size: clamp(24px, 8vw, 40px); }
+      .card.matched { cursor: default; }
+      .card.matched .card-front {
+        box-shadow: inset 0 0 0 3px var(--mint), 0 4px 12px rgba(47,191,143,.35);
+        animation: pop .35s ease;
+      }
+      .card.hinting .card-front {
+        box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 3px rgba(255,182,46,.35);
+      }
+      @keyframes pop {
+        0% { transform: rotateY(180deg) scale(1); }
+        45% { transform: rotateY(180deg) scale(1.12); }
+        100% { transform: rotateY(180deg) scale(1); }
+      }
+      .card.deal { animation: deal .4s ease backwards; }
+      @keyframes deal {
+        from { opacity: 0; transform: translateY(14px) scale(.9); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      /* ---- tools ---- */
+      .tools { display: flex; gap: 10px; }
+      .tool-btn {
+        flex: 1;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 8px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: transform .1s;
+      }
+      .tool-btn:active { transform: scale(.97); }
+      .tool-btn.primary { background: var(--mint); color: #fff; }
+      .tool-btn:disabled { opacity: .45; cursor: default; }
+      .tool-btn .badge {
+        background: var(--coral);
+        color: #fff;
+        border-radius: 999px;
+        font-size: 11px;
+        padding: 1px 7px;
+        font-weight: 700;
+      }
+      .tool-btn svg { width: 17px; height: 17px; flex: none; }
+
+      .best {
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        min-height: 18px;
+      }
+      .best b { color: var(--coral); font-variant-numeric: tabular-nums; }
+
+      /* ---- win overlay ---- */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 30, 23, .55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 20;
+      }
+      .overlay.show { display: flex; }
+      .win-card {
+        background: var(--surface);
+        border-radius: 22px;
+        padding: 28px 24px 24px;
+        max-width: 340px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0,0,0,.35);
+        animation: rise .3s ease;
+      }
+      @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+      .win-card h2 {
+        margin: 0 0 2px;
+        font-family: "ZCOOL KuaiLe", sans-serif;
+        font-weight: 400;
+        font-size: 30px;
+      }
+      .stars { font-size: 34px; letter-spacing: 6px; margin: 6px 0 4px; color: var(--gold); }
+      .stars .off { color: var(--card-edge); }
+      .win-rows { margin: 12px 0 18px; display: grid; gap: 6px; font-size: 15px; }
+      .win-rows .row { display: flex; justify-content: space-between; padding: 0 8px; }
+      .win-rows .row span:first-child { color: var(--ink-soft); }
+      .win-rows .row b { font-variant-numeric: tabular-nums; }
+      .win-btn {
+        width: 100%;
+        border: 0;
+        border-radius: 999px;
+        background: var(--mint);
+        color: #fff;
+        font: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 12px;
+        cursor: pointer;
+      }
+      .new-record { color: var(--coral); font-weight: 700; font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+      .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+      .confetti i {
+        position: absolute;
+        top: -14px;
+        width: 9px; height: 14px;
+        border-radius: 2px;
+        animation: fall linear forwards;
+      }
+      @keyframes fall {
+        to { transform: translateY(110vh) rotate(720deg); opacity: .9; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card-inner { transition-duration: .01s; }
+        .card.deal, .card.matched .card-front, .win-card { animation: none; }
+        .confetti { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>记忆<span class="flip-char">翻牌</span></h1>
+        <p class="tagline">翻开两张一样的牌，把它们全部配对吧</p>
+      </header>
+
+      <section class="stats" aria-label="游戏数据">
+        <div class="stat"><div class="num" id="statTime">0:00</div><div class="lbl">用时</div></div>
+        <div class="stat"><div class="num" id="statMoves">0</div><div class="lbl">步数</div></div>
+        <div class="stat"><div class="num" id="statPairs">0/6</div><div class="lbl">已配对</div></div>
+      </section>
+
+      <nav class="levels" aria-label="难度选择">
+        <button type="button" data-level="easy" class="active">简单<small>12 张牌</small></button>
+        <button type="button" data-level="normal">标准<small>16 张牌</small></button>
+        <button type="button" data-level="hard">困难<small>20 张牌</small></button>
+      </nav>
+
+      <div class="board-wrap">
+        <div class="preview-tip" id="previewTip">开局预览 · 记住它们的位置！</div>
+        <main class="board cols-4" id="board" aria-label="牌面"></main>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="tool-btn primary" id="btnRestart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          重新开始
+        </button>
+        <button type="button" class="tool-btn" id="btnHint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+          提示 <span class="badge" id="hintCount">3</span>
+        </button>
+        <button type="button" class="tool-btn" id="btnSound" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="sound-waves" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span id="soundLabel">音效开</span>
+        </button>
+      </div>
+
+      <p class="best" id="bestLine"></p>
+    </div>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="win-card">
+        <h2 id="winTitle">全部配对成功！</h2>
+        <div class="stars" id="winStars" aria-label="星级"></div>
+        <div class="win-rows">
+          <div class="row"><span>难度</span><b id="winLevel">简单</b></div>
+          <div class="row"><span>用时</span><b id="winTime">0:00</b></div>
+          <div class="row"><span>步数</span><b id="winMoves">0 步</b></div>
+        </div>
+        <button type="button" class="win-btn" id="btnAgain">再来一局</button>
+        <p class="new-record" id="winRecord"></p>
+      </div>
+    </div>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var FACES = ["🍓", "🍋", "🍉", "🍇", "🍊", "🍒", "🍑", "🍍", "🥝", "🍎"];
+        var LEVELS = {
+          easy:   { name: "简单", pairs: 6,  cols: 4, preview: 1600 },
+          normal: { name: "标准", pairs: 8,  cols: 4, preview: 1400 },
+          hard:   { name: "困难", pairs: 10, cols: 5, preview: 1200 }
+        };
+
+        var board = document.getElementById("board");
+        var statTime = document.getElementById("statTime");
+        var statMoves = document.getElementById("statMoves");
+        var statPairs = document.getElementById("statPairs");
+        var btnHint = document.getElementById("btnHint");
+        var hintCount = document.getElementById("hintCount");
+        var btnSound = document.getElementById("btnSound");
+        var soundLabel = document.getElementById("soundLabel");
+        var bestLine = document.getElementById("bestLine");
+        var previewTip = document.getElementById("previewTip");
+        var overlay = document.getElementById("overlay");
+
+        var level = "easy";
+        var firstCard = null;
+        var lock = true;
+        var matchedPairs = 0;
+        var moves = 0;
+        var seconds = 0;
+        var timer = null;
+        var started = false;
+        var hintsLeft = 3;
+        var soundOn = true;
+        var best = {}; // session-only best records: { levelKey: {moves, seconds} }
+
+        /* ---------- sound (WebAudio, no assets) ---------- */
+        var audioCtx = null;
+        function ac() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        }
+        function tone(freq, t0, dur, type, vol) {
+          if (!soundOn) return;
+          var ctx = ac();
+          if (!ctx) return;
+          var o = ctx.createOscillator();
+          var g = ctx.createGain();
+          var start = ctx.currentTime + t0;
+          o.type = type || "sine";
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(vol || 0.12, start + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(start); o.stop(start + dur + 0.05);
+        }
+        function sfxFlip()  { tone(520, 0, 0.09, "triangle", 0.08); }
+        function sfxMatch() { tone(660, 0, 0.12, "sine", 0.12); tone(880, 0.09, 0.16, "sine", 0.12); }
+        function sfxMiss()  { tone(300, 0, 0.1, "triangle", 0.06); }
+        function sfxWin()   { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.22, "sine", 0.13); }); }
+
+        /* ---------- helpers ---------- */
+        function fmt(s) {
+          var m = Math.floor(s / 60), r = s % 60;
+          return m + ":" + (r < 10 ? "0" : "") + r;
+        }
+        function shuffle(a) {
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+        function updateStats() {
+          statTime.textContent = fmt(seconds);
+          statMoves.textContent = moves;
+          statPairs.textContent = matchedPairs + "/" + LEVELS[level].pairs;
+        }
+        function updateBestLine() {
+          var b = best[level];
+          if (b) {
+            bestLine.innerHTML = "本局难度最佳成绩：<b>" + b.moves + " 步</b> · <b>" + fmt(b.seconds) + "</b>";
+          } else {
+            bestLine.textContent = "";
+          }
+        }
+        function startTimer() {
+          if (timer) return;
+          timer = setInterval(function () {
+            seconds++;
+            statTime.textContent = fmt(seconds);
+          }, 1000);
+        }
+        function stopTimer() {
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+
+        /* ---------- game setup ---------- */
+        function newGame() {
+          stopTimer();
+          var cfg = LEVELS[level];
+          firstCard = null;
+          lock = true;
+          matchedPairs = 0;
+          moves = 0;
+          seconds = 0;
+          started = false;
+          hintsLeft = 3;
+          hintCount.textContent = hintsLeft;
+          btnHint.disabled = false;
+          overlay.classList.remove("show");
+          updateStats();
+          updateBestLine();
+
+          var deck = shuffle(FACES.slice(0, cfg.pairs).concat(FACES.slice(0, cfg.pairs)));
+          board.className = "board cols-" + cfg.cols;
+          board.innerHTML = "";
+
+          deck.forEach(function (face, i) {
+            var card = document.createElement("button");
+            card.type = "button";
+            card.className = "card deal";
+            card.style.animationDelay = (i * 35) + "ms";
+            card.dataset.face = face;
+            card.setAttribute("aria-label", "未翻开的牌");
+            card.innerHTML =
+              '<span class="card-inner">' +
+                '<span class="card-face card-back"><span class="mark">?</span></span>' +
+                '<span class="card-face card-front">' + face + "</span>" +
+              "</span>";
+            card.addEventListener("click", onCardClick);
+            board.appendChild(card);
+          });
+
+          // 开局预览：先全部翻开让玩家记住位置，再盖回去
+          var cards = board.querySelectorAll(".card");
+          previewTip.classList.add("show");
+          setTimeout(function () {
+            cards.forEach(function (c) { c.classList.add("flipped"); });
+          }, 350);
+          setTimeout(function () {
+            cards.forEach(function (c) { c.classList.remove("flipped"); });
+            previewTip.classList.remove("show");
+            lock = false;
+          }, 350 + cfg.preview);
+        }
+
+        function onCardClick(e) {
+          var card = e.currentTarget;
+          if (lock) return;
+          if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+          if (!started) { started = true; startTimer(); }
+          card.classList.add("flipped");
+          card.setAttribute("aria-label", "已翻开：" + card.dataset.face);
+          sfxFlip();
+
+          if (!firstCard) { firstCard = card; return; }
+
+          moves++;
+          updateStats();
+          var a = firstCard;
+          firstCard = null;
+
+          if (a.dataset.face === card.dataset.face) {
+            a.classList.add("matched");
+            card.classList.add("matched");
+            a.setAttribute("aria-label", "已配对：" + a.dataset.face);
+            card.setAttribute("aria-label", "已配对：" + card.dataset.face);
+            matchedPairs++;
+            updateStats();
+            sfxMatch();
+            if (matchedPairs === LEVELS[level].pairs) onWin();
+          } else {
+            lock = true;
+            sfxMiss();
+            setTimeout(function () {
+              a.classList.remove("flipped");
+              card.classList.remove("flipped");
+              a.setAttribute("aria-label", "未翻开的牌");
+              card.setAttribute("aria-label", "未翻开的牌");
+              lock = false;
+            }, 680);
+          }
+        }
+
+        /* ---------- hint ---------- */
+        btnHint.addEventListener("click", function () {
+          if (lock || hintsLeft <= 0) return;
+          var byFace = {};
+          var open = [];
+          board.querySelectorAll(".card:not(.matched)").forEach(function (c) {
+            if (c === firstCard) return;
+            (byFace[c.dataset.face] = byFace[c.dataset.face] || []).push(c);
+          });
+          Object.keys(byFace).forEach(function (k) {
+            if (byFace[k].length === 2) open.push(byFace[k]);
+          });
+          if (!open.length) return;
+          var pair = open[Math.floor(Math.random() * open.length)];
+
+          hintsLeft--;
+          hintCount.textContent = hintsLeft;
+          if (hintsLeft <= 0) btnHint.disabled = true;
+
+          lock = true;
+          pair.forEach(function (c) { c.classList.add("flipped", "hinting"); });
+          sfxFlip();
+          setTimeout(function () {
+            pair.forEach(function (c) {
+              c.classList.remove("hinting");
+              if (!c.classList.contains("matched")) c.classList.remove("flipped");
+            });
+            lock = false;
+          }, 900);
+        });
+
+        /* ---------- win ---------- */
+        function onWin() {
+          stopTimer();
+          lock = true;
+          sfxWin();
+          var cfg = LEVELS[level];
+          var stars = 1;
+          if (moves <= cfg.pairs + 3) stars = 3;
+          else if (moves <= Math.round(cfg.pairs * 1.9)) stars = 2;
+
+          var isRecord = false;
+          var prev = best[level];
+          if (!prev || moves < prev.moves || (moves === prev.moves && seconds < prev.seconds)) {
+            best[level] = { moves: moves, seconds: seconds };
+            isRecord = !!prev;
+          }
+
+          document.getElementById("winLevel").textContent = cfg.name;
+          document.getElementById("winTime").textContent = fmt(seconds);
+          document.getElementById("winMoves").textContent = moves + " 步";
+          var starHtml = "";
+          for (var i = 0; i < 3; i++) {
+            starHtml += i < stars ? "★" : '<span class="off">★</span>';
+          }
+          document.getElementById("winStars").innerHTML = starHtml;
+          document.getElementById("winRecord").textContent = isRecord ? "新纪录！" : "";
+
+          setTimeout(function () {
+            overlay.classList.add("show");
+            confetti();
+            updateBestLine();
+          }, 550);
+        }
+
+        function confetti() {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.getElementById("confetti");
+          var colors = ["#2fbf8f", "#ff7a59", "#ffb62e", "#4db6e2", "#ff5f8f"];
+          for (var i = 0; i < 42; i++) {
+            var p = document.createElement("i");
+            p.style.left = Math.random() * 100 + "vw";
+            p.style.background = colors[i % colors.length];
+            p.style.animationDuration = (1.4 + Math.random() * 1.4) + "s";
+            p.style.animationDelay = (Math.random() * 0.5) + "s";
+            p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+            box.appendChild(p);
+          }
+          setTimeout(function () { box.innerHTML = ""; }, 3600);
+        }
+
+        /* ---------- controls ---------- */
+        document.querySelectorAll(".levels button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.dataset.level === level && started) { newGame(); return; }
+            level = btn.dataset.level;
+            document.querySelectorAll(".levels button").forEach(function (b) {
+              b.classList.toggle("active", b === btn);
+            });
+            newGame();
+          });
+        });
+        document.getElementById("btnRestart").addEventListener("click", newGame);
+        document.getElementById("btnAgain").addEventListener("click", newGame);
+        btnSound.addEventListener("click", function () {
+          soundOn = !soundOn;
+          btnSound.setAttribute("aria-pressed", String(soundOn));
+          soundLabel.textContent = soundOn ? "音效开" : "音效关";
+          btnSound.querySelectorAll(".sound-waves").forEach(function (w) {
+            w.style.opacity = soundOn ? "1" : "0.25";
+          });
+          if (soundOn) sfxFlip();
+        });
+
+        newGame();
+      })();
+    </script>
+  </body>
+</html>
