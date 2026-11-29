@@ -1,0 +1,8 @@
+{
+  "runtime": "static",
+  "platformVersion": 15,
+  "entry": "index.html",
+  "name": "拔箭头",
+  "slug": "ba-jian-tou",
+  "managedCronJobs": []
+}
